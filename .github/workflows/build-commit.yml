@@ -85,15 +85,12 @@ jobs:
         cp (Join-Path $toolsPath 'preupdateexec'), (Join-Path $toolsPath 'updateexec') -Destination $vwPath
         New-Item -ItemType Directory -Path $deployPath -Force
         cp -r -fo (Join-Path $vwPath '*') $deployPath
-        rm -r -fo $modPath
-        rm -r -fo $buildPath
 
         # Configure git
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
 
         # Publish the build against the same branch revision checked above.
-        git branch -D -r origin/${{ env.UPD_REPO_BRANCH }}
-        git add *
+        git add -- $deployPath
         git commit -m "Publish ${{ env.MOD_SHORTCUT }} build on $modHash commit"
         git push "--force-with-lease=${updateRef}:$remoteCommit" origin "HEAD:$updateRef"
